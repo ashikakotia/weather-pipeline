@@ -4,7 +4,7 @@ import logging
 
 import requests
 
-from src.config import CITIES, DAILY_FIELDS, FORECAST_URL
+from src.config import ARCHIVE_URL, CITIES, DAILY_FIELDS, FORECAST_URL
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +23,19 @@ def fetch_daily(city: dict, past_days: int = 2) -> dict:
     response.raise_for_status()  # stop with an error on 4xx/5xx instead of failing silently
     return response.json()
 
+def fetch_history(city: dict, start_date: str, end_date: str) -> dict:
+    """Call the historical (archive) API for one city between two dates (YYYY-MM-DD)."""
+    params = {
+        "latitude": city["latitude"],
+        "longitude": city["longitude"],
+        "daily": ",".join(DAILY_FIELDS),
+        "start_date": start_date,
+        "end_date": end_date,
+        "timezone": "auto",
+    }
+    response = requests.get(ARCHIVE_URL, params=params, timeout=30)
+    response.raise_for_status()
+    return response.json()
 
 def parse_daily(city_name: str, payload: dict) -> list[dict]:
     """Turn the API's column-style JSON into one dict per day."""
